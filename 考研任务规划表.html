@@ -1,0 +1,1092 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="考研规划">
+<meta name="theme-color" content="#667eea">
+<title>考研任务规划表</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    color: #888;
+  }
+
+  /* Countdown */
+  .countdown-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 24px;
+    color: #fff;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .countdown-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(102,126,234,0.35);
+  }
+  .countdown-hint {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .countdown-info h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .countdown-info p {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .countdown-numbers {
+    display: flex;
+    gap: 10px;
+  }
+  .countdown-item {
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 64px;
+  }
+  .countdown-item .num {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .countdown-item .label {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+
+  /* Section */
+  .section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title .badge {
+    font-size: 11px;
+    background: #eef0ff;
+    color: #667eea;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .section-desc {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 14px;
+  }
+
+  /* Task Item */
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    background: #fafbfc;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .task-item:hover { background: #f0eff5; }
+  .task-item.completed { opacity: 0.45; }
+  .task-item.completed .task-text { text-decoration: line-through; }
+
+  .checkbox {
+    width: 20px; height: 20px;
+    border: 2px solid #d0d0d0;
+    border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .checkbox.checked {
+    background: #667eea;
+    border-color: #667eea;
+  }
+  .checkbox.checked::after {
+    content: '✓';
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .todo-checkbox { border-radius: 6px; }
+
+  .task-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .task-text {
+    font-size: 14px;
+    color: #333;
+    flex: 1;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .tag-math { background: #eef0ff; color: #667eea; }
+  .tag-politics { background: #fff0f0; color: #e74c3c; }
+  .tag-english { background: #e0f7fa; color: #00acc1; }
+  .tag-major { background: #f3e5f5; color: #8e44ad; }
+  .tag-other { background: #eee; color: #777; }
+
+  .task-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .task-item:hover .task-actions { opacity: 1; }
+
+  .action-btn {
+    width: 26px; height: 26px;
+    border: none;
+    background: #f0eff5;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    line-height: 1;
+  }
+  .action-btn:hover { background: #e0dfe5; }
+  .action-btn.delete:hover { background: #ffeaea; color: #e74c3c; }
+
+  /* Add Button */
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 2px dashed #d0d0d0;
+    border-radius: 10px;
+    background: transparent;
+    color: #999;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    justify-content: center;
+  }
+  .add-btn:hover { border-color: #667eea; color: #667eea; background: #f8f7ff; }
+
+  /* Daily Section */
+  .date-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    background: #f8f7ff;
+    border-radius: 10px;
+    padding: 10px 16px;
+  }
+  .date-nav button {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #667eea;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .date-nav button:hover { background: #ede7ff; }
+  .date-center { text-align: center; }
+  .date-center .date-big { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+  .date-center .date-small { font-size: 12px; color: #999; }
+
+  .time-blocks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .time-blocks { grid-template-columns: 1fr; }
+    body { padding: 12px; }
+    .countdown-card { flex-direction: column; text-align: center; padding: 18px 14px; }
+    .countdown-numbers { justify-content: center; flex-wrap: wrap; }
+    .countdown-item { min-width: 56px; padding: 8px 10px; }
+    .countdown-item .num { font-size: 22px; }
+    .countdown-hint { font-size: 10px; }
+    .section { padding: 14px; }
+    .header h1 { font-size: 18px; }
+    .date-nav { padding: 8px 10px; }
+    .date-center .date-big { font-size: 15px; }
+    .task-item { padding: 8px 10px; font-size: 13px; }
+    .task-text { font-size: 13px; }
+    .tag { font-size: 10px; padding: 1px 6px; }
+    .stats-bar { flex-direction: column; }
+    .stat-chip { min-width: auto; }
+    .modal { padding: 18px; margin: 10px; }
+    .modal h3 { font-size: 15px; }
+    .add-btn { padding: 10px; font-size: 12px; }
+    .action-btn { width: 30px; height: 30px; font-size: 16px; }
+    .checkbox { width: 22px; height: 22px; }
+  }
+  .time-block {
+    border-radius: 12px;
+    padding: 14px;
+    background: #fafbfc;
+  }
+  .time-label {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .time-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .dot-morning { background: #f39c12; }
+  .dot-afternoon { background: #667eea; }
+  .dot-evening { background: #27ae60; }
+
+  .empty-hint {
+    color: #ccc;
+    font-size: 13px;
+    text-align: center;
+    padding: 16px 8px;
+    cursor: pointer;
+    border: 2px dashed #e8e8e8;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .empty-hint:hover { border-color: #bbb; color: #aaa; }
+
+  /* Add Task Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s;
+  }
+  .modal-overlay.active { opacity: 1; visibility: visible; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    width: 90%;
+    max-width: 400px;
+    transform: translateY(20px);
+    transition: transform 0.25s;
+  }
+  .modal-overlay.active .modal { transform: translateY(0); }
+  .modal h3 { font-size: 17px; margin-bottom: 16px; color: #1a1a2e; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 14px;
+    border: 2px solid #e8e8e8;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: #667eea; }
+  .tag-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag-option {
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 2px solid #e8e8e8;
+    background: none;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tag-option.selected { border-color: currentColor; opacity: 1; }
+  .tag-option[data-tag="math"] { color: #667eea; }
+  .tag-option[data-tag="politics"] { color: #e74c3c; }
+  .tag-option[data-tag="english"] { color: #00acc1; }
+  .tag-option[data-tag="major"] { color: #8e44ad; }
+  .tag-option[data-tag="other"] { color: #777; }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .modal-btns button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-cancel { background: #f0eff5; color: #777; }
+  .btn-confirm { background: #667eea; color: #fff; }
+  .btn-cancel:hover { background: #e0dfe5; }
+  .btn-confirm:hover { background: #5568d3; }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    flex: 1;
+    min-width: 120px;
+    background: linear-gradient(135deg, #f8f7ff, #ede7ff);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-chip .stat-val { font-size: 22px; font-weight: 800; color: #667eea; }
+  .stat-chip .stat-lbl { font-size: 11px; color: #888; margin-top: 2px; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #ccc;
+    margin-top: 20px;
+    padding: 10px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: #ccc;
+    padding: 20px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>📚 考研任务规划表</h1>
+    <p class="subtitle">拖入每日后自动完成 · 勾选即打卡 · 数据自动保存</p>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown-card" onclick="openExamDateModal()">
+    <div class="countdown-info">
+      <h2>距离考研还有</h2>
+      <p id="exam-date-label">全国硕士研究生招生考试 · 2026年12月下旬</p>
+      <div class="countdown-hint">点击此处修改考试日期</div>
+    </div>
+    <div class="countdown-numbers">
+      <div class="countdown-item"><div class="num" id="cd-days">---</div><div class="label">天</div></div>
+      <div class="countdown-item"><div class="num" id="cd-hours">--</div><div class="label">时</div></div>
+      <div class="countdown-item"><div class="num" id="cd-minutes">--</div><div class="label">分</div></div>
+      <div class="countdown-item"><div class="num" id="cd-seconds">--</div><div class="label">秒</div></div>
+    </div>
+  </div>
+
+  <!-- 待办任务 -->
+  <div class="section">
+    <div class="section-title">
+      📋 待办任务
+      <span class="badge" id="todo-count">0 项待办</span>
+    </div>
+    <div class="section-desc">点击右侧 + 分配到今日，或直接添加新任务。分配后自动从待办移除。</div>
+    <div id="todo-list"></div>
+    <button class="add-btn" onclick="openModal('todo')">＋ 添加待办</button>
+  </div>
+
+  <!-- 每日任务 -->
+  <div class="section">
+    <div class="section-title">
+      📅 每日任务安排
+    </div>
+
+    <div class="date-nav">
+      <button onclick="changeDate(-1)">←</button>
+      <div class="date-center">
+        <div class="date-big" id="current-date">--月--日</div>
+        <div class="date-small" id="current-weekday">周-</div>
+      </div>
+      <button onclick="changeDate(1)">→</button>
+    </div>
+
+    <div class="time-blocks">
+      <!-- Morning -->
+      <div class="time-block">
+        <div class="time-label"><span class="time-dot dot-morning"></span>早上</div>
+        <div id="morning-tasks"></div>
+        <div class="empty-hint" onclick="openModal('morning')">＋ 添加任务</div>
+      </div>
+      <!-- Afternoon -->
+      <div class="time-block">
+        <div class="time-label"><span class="time-dot dot-afternoon"></span>下午</div>
+        <div id="afternoon-tasks"></div>
+        <div class="empty-hint" onclick="openModal('afternoon')">＋ 添加任务</div>
+      </div>
+      <!-- Evening -->
+      <div class="time-block">
+        <div class="time-label"><span class="time-dot dot-evening"></span>晚上</div>
+        <div id="evening-tasks"></div>
+        <div class="empty-hint" onclick="openModal('evening')">＋ 添加任务</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <div class="stat-val" id="stat-done">0</div>
+      <div class="stat-lbl">今日已完成</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" id="stat-total">0</div>
+      <div class="stat-lbl">今日总任务</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" id="stat-streak">0</div>
+      <div class="stat-lbl">连续打卡天数</div>
+    </div>
+  </div>
+
+  <div class="footer">数据自动保存在浏览器本地 · 刷新不丢失</div>
+
+  <div style="text-align:center; margin-top:4px;">
+    <button onclick="openMonthReview()" style="padding:8px 22px;border:2px solid #667eea;background:#fff;color:#667eea;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='#667eea';this.style.color='#fff'" onmouseout="this.style.background='#fff';this.style.color='#667eea'">📊 查看月度复盘</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">添加任务</h3>
+    <div class="form-group">
+      <label>任务内容</label>
+      <input type="text" id="input-task" placeholder="例如：复习高数第三章" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>分类标签</label>
+      <div class="tag-options" id="tag-options">
+        <button class="tag-option selected" data-tag="math" onclick="selectTag(this)">数学</button>
+        <button class="tag-option" data-tag="politics" onclick="selectTag(this)">政治</button>
+        <button class="tag-option" data-tag="english" onclick="selectTag(this)">英语</button>
+        <button class="tag-option" data-tag="major" onclick="selectTag(this)">专业课</button>
+        <button class="tag-option" data-tag="other" onclick="selectTag(this)">其他</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-confirm" onclick="confirmAdd()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exam Date Modal -->
+<div class="modal-overlay" id="exam-date-modal">
+  <div class="modal">
+    <h3>📅 修改考试日期</h3>
+    <div class="form-group">
+      <label>选择考试日期</label>
+      <input type="date" id="exam-date-input" style="width:100%;padding:10px 14px;border:2px solid #e8e8e8;border-radius:10px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;">
+    </div>
+    <div class="form-group">
+      <label>考试名称（可选）</label>
+      <input type="text" id="exam-name-input" placeholder="例如：2027年全国硕士研究生招生考试" style="width:100%;padding:10px 14px;border:2px solid #e8e8e8;border-radius:10px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeExamDateModal()">取消</button>
+      <button class="btn-confirm" onclick="confirmExamDate()">确认保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Month Review Modal -->
+<div class="modal-overlay" id="month-review-modal">
+  <div class="modal" style="max-width:520px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column;">
+    <h3>📊 月度复盘</h3>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
+      <label style="font-size:13px;font-weight:600;color:#555;">选择月份：</label>
+      <select id="review-year" style="padding:6px 10px;border:2px solid #e8e8e8;border-radius:8px;font-size:13px;font-family:inherit;outline:none;" onchange="renderMonthReview()"></select>
+      <select id="review-month" style="padding:6px 10px;border:2px solid #e8e8e8;border-radius:8px;font-size:13px;font-family:inherit;outline:none;" onchange="renderMonthReview()">
+        <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+        <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+        <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+        <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+      </select>
+      <button onclick="exportMonthReview()" style="padding:6px 14px;border:none;border-radius:8px;background:#667eea;color:#fff;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;">📤 导出</button>
+    </div>
+    <div id="month-review-stats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;"></div>
+    <div id="month-review-list" style="overflow-y:auto;flex:1;padding-right:4px;"></div>
+    <div class="modal-btns" style="margin-top:14px;">
+      <button class="btn-cancel" onclick="closeMonthReview()" style="flex:none;padding:10px 28px;">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data =====
+const STORAGE_KEY = 'kaoyan_planner_v2';
+let data = loadData();
+
+function getDefaultData() {
+  return {
+    todos: [
+      { id: 1, text: '整理数学错题本', tag: 'math', done: false },
+      { id: 2, text: '完成政治选择题练习', tag: 'politics', done: false },
+    ],
+    daily: {},
+    streak: 0,
+    lastActiveDate: '',
+    examDate: '2026-12-20',
+    examName: '全国硕士研究生招生考试 · 2026年12月下旬',
+    settings: {}
+  };
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return getDefaultData();
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+// ===== Date =====
+let viewDate = new Date();
+
+function getDateString(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function getWeekDay(d) {
+  const days = ['周日','周一','周二','周三','周四','周五','周六'];
+  return days[d.getDay()];
+}
+
+function formatDateCN(d) {
+  return (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+
+// ===== Countdown =====
+function updateCountdown() {
+  const target = new Date(data.examDate + 'T08:30:00+08:00');
+  const now = new Date();
+  let diff = target - now;
+  if (diff <= 0) diff = 0;
+
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+
+  document.getElementById('cd-days').textContent = String(d).padStart(3,'0');
+  document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-minutes').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-seconds').textContent = String(s).padStart(2,'0');
+}
+
+setInterval(updateCountdown, 1000);
+
+// ===== Render =====
+function renderTodoList() {
+  const el = document.getElementById('todo-list');
+  const pending = data.todos.filter(t => !t.done);
+
+  document.getElementById('todo-count').textContent = pending.length + ' 项待办';
+
+  if (pending.length === 0) {
+    el.innerHTML = '<div class="empty-state">暂无待办任务，点击下方添加</div>';
+    return;
+  }
+
+  el.innerHTML = pending.map(t => `
+    <div class="task-item" data-id="${t.id}">
+      <div class="checkbox todo-checkbox" onclick="toggleTodo(${t.id})"></div>
+      <div class="task-content">
+        <span class="task-text">${escapeHtml(t.text)}</span>
+        <span class="tag tag-${t.tag}">${getTagName(t.tag)}</span>
+      </div>
+      <div class="task-actions">
+        <button class="action-btn" onclick="assignToDaily(${t.id},'morning')" title="安排到早上">☀️</button>
+        <button class="action-btn" onclick="assignToDaily(${t.id},'afternoon')" title="安排到下午">🌤</button>
+        <button class="action-btn" onclick="assignToDaily(${t.id},'evening')" title="安排到晚上">🌙</button>
+        <button class="action-btn delete" onclick="deleteTask('todo',${t.id})" title="删除">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDailyTasks() {
+  const dateStr = getDateString(viewDate);
+  const dayData = data.daily[dateStr] || { morning: [], afternoon: [], evening: [] };
+
+  document.getElementById('current-date').textContent = formatDateCN(viewDate);
+  document.getElementById('current-weekday').textContent = getWeekDay(viewDate);
+
+  ['morning','afternoon','evening'].forEach(slot => {
+    const el = document.getElementById(slot + '-tasks');
+    const tasks = dayData[slot] || [];
+
+    if (tasks.length === 0) {
+      el.innerHTML = '';
+      return;
+    }
+
+    el.innerHTML = tasks.map(t => `
+      <div class="task-item ${t.done ? 'completed' : ''}" data-id="${t.id}">
+        <div class="checkbox ${t.done ? 'checked' : ''}" onclick="toggleDaily('${dateStr}','${slot}',${t.id})"></div>
+        <div class="task-content">
+          <span class="task-text">${escapeHtml(t.text)}</span>
+          <span class="tag tag-${t.tag}">${getTagName(t.tag)}</span>
+        </div>
+        <div class="task-actions">
+          <button class="action-btn delete" onclick="deleteDailyTask('${dateStr}','${slot}',${t.id})" title="删除">×</button>
+        </div>
+      </div>
+    `).join('');
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+  const dateStr = getDateString(new Date());
+  const dayData = data.daily[dateStr] || { morning: [], afternoon: [], evening: [] };
+  const all = [...(dayData.morning||[]), ...(dayData.afternoon||[]), ...(dayData.evening||[])];
+
+  document.getElementById('stat-total').textContent = all.length;
+  document.getElementById('stat-done').textContent = all.filter(t => t.done).length;
+  document.getElementById('stat-streak').textContent = data.streak || 0;
+}
+
+// ===== Tag Helpers =====
+const TAG_NAMES = { math:'数学', politics:'政治', english:'英语', major:'专业课', other:'其他' };
+const TAG_CLASS = { math:'math', politics:'politics', english:'english', major:'major', other:'other' };
+
+
+function getTagName(tag) { return TAG_NAMES[tag] || '其他'; }
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== Actions =====
+function toggleTodo(id) {
+  const task = data.todos.find(t => t.id === id);
+  if (task) {
+    // Toggle as done → remove from active list
+    task.done = !task.done;
+    saveData();
+    renderTodoList();
+  }
+}
+
+function assignToDaily(id, slot) {
+  const idx = data.todos.findIndex(t => t.id === id);
+  if (idx === -1) return;
+
+  const task = data.todos.splice(idx, 1)[0];
+  const dateStr = getDateString(viewDate);
+  if (!data.daily[dateStr]) data.daily[dateStr] = { morning:[], afternoon:[], evening:[], totalDone:false };
+  if (!data.daily[dateStr][slot]) data.daily[dateStr][slot] = [];
+
+  data.daily[dateStr][slot].push({ ...task, done: false });
+  saveData();
+  renderTodoList();
+  renderDailyTasks();
+}
+
+function toggleDaily(dateStr, slot, taskId) {
+  const dayData = data.daily[dateStr];
+  if (!dayData) return;
+  const slotTasks = dayData[slot];
+  const task = slotTasks.find(t => t.id === taskId);
+  if (task) {
+    task.done = !task.done;
+    checkStreak(dateStr);
+    saveData();
+    renderDailyTasks();
+  }
+}
+
+function checkStreak(dateStr) {
+  const dayData = data.daily[dateStr];
+  if (!dayData) return;
+  const all = [...(dayData.morning||[]),...(dayData.afternoon||[]),...(dayData.evening||[])];
+  if (all.length > 0 && all.every(t => t.done)) {
+    if (!dayData.totalDone) {
+      dayData.totalDone = true;
+      const today = new Date().toISOString().slice(0,10);
+      if (data.lastActiveDate !== today) {
+        if (data.lastActiveDate === getYesterday()) {
+          data.streak++;
+        } else {
+          data.streak = 1;
+        }
+        data.lastActiveDate = today;
+      }
+    }
+  }
+}
+
+function getYesterday() {
+  const d = new Date(); d.setDate(d.getDate()-1);
+  return getDateString(d);
+}
+
+function deleteTask(type, id) {
+  if (type === 'todo') {
+    data.todos = data.todos.filter(t => t.id !== id);
+  }
+  saveData();
+  renderTodoList();
+}
+
+function deleteDailyTask(dateStr, slot, id) {
+  const dayData = data.daily[dateStr];
+  if (dayData && dayData[slot]) {
+    dayData[slot] = dayData[slot].filter(t => t.id !== id);
+  }
+  saveData();
+  renderDailyTasks();
+}
+
+function changeDate(dir) {
+  viewDate.setDate(viewDate.getDate() + dir);
+  renderDailyTasks();
+}
+
+// ===== Modal =====
+let modalTarget = 'todo';
+let selectedTag = 'math';
+
+function openModal(target) {
+  modalTarget = target;
+  document.getElementById('modal-title').textContent =
+    target === 'todo' ? '添加待办任务' : '添加' + ({morning:'早上',afternoon:'下午',evening:'晚上'}[target]) + '任务';
+  document.getElementById('input-task').value = '';
+  selectTag(document.querySelector('.tag-option[data-tag="math"]'));
+  document.getElementById('modal-overlay').classList.add('active');
+  setTimeout(() => document.getElementById('input-task').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+function selectTag(el) {
+  document.querySelectorAll('.tag-option').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTag = el.dataset.tag;
+}
+
+function confirmAdd() {
+  const text = document.getElementById('input-task').value.trim();
+  if (!text) { document.getElementById('input-task').focus(); return; }
+
+  const newId = Date.now();
+  const task = { id: newId, text, tag: selectedTag, done: false };
+
+  if (modalTarget === 'todo') {
+    data.todos.push(task);
+  } else {
+    const dateStr = getDateString(viewDate);
+    if (!data.daily[dateStr]) data.daily[dateStr] = { morning:[], afternoon:[], evening:[], totalDone:false };
+    if (!data.daily[dateStr][modalTarget]) data.daily[dateStr][modalTarget] = [];
+    data.daily[dateStr][modalTarget].push(task);
+  }
+
+  saveData();
+  closeModal();
+  renderTodoList();
+  renderDailyTasks();
+}
+
+// Enter key support
+document.getElementById('input-task').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmAdd();
+});
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ===== Exam Date Modal =====
+function openExamDateModal() {
+  document.getElementById('exam-date-input').value = data.examDate || '2026-12-20';
+  document.getElementById('exam-name-input').value = (data.examName || '').replace(/\s*·\s*/, ' · ') || '';
+  document.getElementById('exam-date-modal').classList.add('active');
+  setTimeout(() => document.getElementById('exam-date-input').focus(), 100);
+}
+
+function closeExamDateModal() {
+  document.getElementById('exam-date-modal').classList.remove('active');
+}
+
+function confirmExamDate() {
+  const dateVal = document.getElementById('exam-date-input').value;
+  const nameVal = document.getElementById('exam-name-input').value.trim();
+  if (!dateVal) { document.getElementById('exam-date-input').focus(); return; }
+
+  data.examDate = dateVal;
+  if (nameVal) {
+    data.examName = nameVal;
+  } else {
+    // Auto-generate label from date
+    const d = new Date(dateVal + 'T00:00:00+08:00');
+    data.examName = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 考试';
+  }
+  saveData();
+  closeExamDateModal();
+  updateExamLabel();
+  updateCountdown();
+}
+
+function updateExamLabel() {
+  const el = document.getElementById('exam-date-label');
+  if (el && data.examName) el.textContent = data.examName;
+}
+
+// Close exam modal on overlay click
+document.getElementById('exam-date-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeExamDateModal();
+});
+
+// ===== Month Review =====
+function populateYearSelect() {
+  const sel = document.getElementById('review-year');
+  sel.innerHTML = '';
+  const years = new Set();
+  Object.keys(data.daily).forEach(ds => { years.add(ds.slice(0,4)); });
+  years.add(String(new Date().getFullYear()));
+  Array.from(years).sort().reverse().forEach(y => {
+    const opt = document.createElement('option');
+    opt.value = y; opt.textContent = y + '年';
+    sel.appendChild(opt);
+  });
+  sel.value = String(new Date().getFullYear());
+}
+
+function openMonthReview() {
+  populateYearSelect();
+  const now = new Date();
+  document.getElementById('review-year').value = String(now.getFullYear());
+  document.getElementById('review-month').value = String(now.getMonth()+1);
+  document.getElementById('month-review-modal').classList.add('active');
+  renderMonthReview();
+}
+
+function closeMonthReview() {
+  document.getElementById('month-review-modal').classList.remove('active');
+}
+
+function renderMonthReview() {
+  const year = document.getElementById('review-year').value;
+  const month = document.getElementById('review-month').value;
+  const padM = month.padStart(2,'0');
+  const prefix = year + '-' + padM;
+
+  let allTasks = [];
+  Object.keys(data.daily).forEach(ds => {
+    if (!ds.startsWith(prefix)) return;
+    const dayData = data.daily[ds];
+    ['morning','afternoon','evening'].forEach(slot => {
+      (dayData[slot]||[]).forEach(t => {
+        allTasks.push({ date: ds, slot, text: t.text, tag: t.tag, done: t.done });
+      });
+    });
+  });
+
+  allTasks.sort((a,b) => a.date.localeCompare(b.date));
+
+  // Stats
+  const total = allTasks.length;
+  const done = allTasks.filter(t=>t.done).length;
+  const doneDays = new Set(allTasks.filter(t=>t.done).map(t=>t.date)).size;
+  const totalDays = new Set(allTasks.map(t=>t.date)).size;
+
+  document.getElementById('month-review-stats').innerHTML = `
+    <div class="stat-chip" style="min-width:80px;"><div class="stat-val">${totalDays}</div><div class="stat-lbl">有记录天数</div></div>
+    <div class="stat-chip" style="min-width:80px;"><div class="stat-val">${total}</div><div class="stat-lbl">任务总数</div></div>
+    <div class="stat-chip" style="min-width:80px;"><div class="stat-val">${done}</div><div class="stat-lbl">已完成</div></div>
+    <div class="stat-chip" style="min-width:80px;"><div class="stat-val">${total>0?Math.round(done/total*100):0}%</div><div class="stat-lbl">完成率</div></div>
+  `;
+
+  // Group by date
+  if (allTasks.length === 0) {
+    document.getElementById('month-review-list').innerHTML = '<div class="empty-state">该月暂无任务记录</div>';
+    return;
+  }
+
+  let html = '';
+  let currentDate = '';
+  
+  allTasks.forEach(t => {
+    if (t.date !== currentDate) {
+      currentDate = t.date;
+      const d = new Date(currentDate + 'T00:00:00+08:00');
+      const w = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+      html += `<div style="font-size:13px;font-weight:700;color:#667eea;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid #eee;">${currentDate.slice(5)} ${w}</div>`;
+    }
+    const cls = t.done ? 'completed' : '';
+    const check = t.done ? '✅' : '⬜';
+    html += `<div class="task-item ${cls}" style="margin-bottom:4px;padding:7px 10px;font-size:13px;">
+      <span style="margin-right:6px;">${check}</span>
+      <span style="color:#999;margin-right:6px;font-size:11px;">${SLOT_NAMES[t.slot]||''}</span>
+      <span style="${t.done?'text-decoration:line-through;opacity:0.6;':''}">${escapeHtml(t.text)}</span>
+      <span class="tag tag-${t.tag}" style="margin-left:auto;font-size:10px;padding:1px 6px;">${getTagName(t.tag)}</span>
+    </div>`;
+  });
+  document.getElementById('month-review-list').innerHTML = html;
+}
+
+function exportMonthReview() {
+  const year = document.getElementById('review-year').value;
+  const month = document.getElementById('review-month').value;
+  const padM = month.padStart(2,'0');
+  const prefix = year + '-' + padM;
+
+  let lines = [`📊 月度复盘 ${year}年${parseInt(month)}月`, '='.repeat(40), ''];
+  let allTasks = [];
+  Object.keys(data.daily).forEach(ds => {
+    if (!ds.startsWith(prefix)) return;
+    const dayData = data.daily[ds];
+    ['morning','afternoon','evening'].forEach(slot => {
+      (dayData[slot]||[]).forEach(t => {
+        allTasks.push({ date: ds, slot, text: t.text, tag: t.tag, done: t.done });
+      });
+    });
+  });
+  allTasks.sort((a,b) => a.date.localeCompare(b.date));
+
+  const total = allTasks.length;
+  const done = allTasks.filter(t=>t.done).length;
+  lines.push(`任务总数：${total}`);
+  lines.push(`已完成：${done}`);
+  lines.push(`完成率：${total>0?Math.round(done/total*100):0}%`);
+  lines.push('');
+
+  let currentDate = '';
+  
+  allTasks.forEach(t => {
+    if (t.date !== currentDate) {
+      currentDate = t.date;
+      const d = new Date(currentDate + 'T00:00:00+08:00');
+      const w = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+      lines.push(`--- ${currentDate.slice(5)} ${w} ---`);
+    }
+    const mark = t.done ? '✅' : '⬜';
+    lines.push(`  ${mark} [${SLOT_NAMES[t.slot]}] ${t.text} (#${getTagName(t.tag)})`);
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `月度复盘_${year}-${padM}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ===== Init =====
+updateExamLabel();
+updateCountdown();
+renderTodoList();
+renderDailyTasks();
+checkTodayStreak();
+
+function checkTodayStreak() {
+  const today = new Date().toISOString().slice(0,10);
+  const dayData = data.daily[today];
+  if (dayData && !dayData._checked) {
+    const all = [...(dayData.morning||[]),...(dayData.afternoon||[]),...(dayData.evening||[])];
+    if (all.length > 0 && all.every(t => t.done)) {
+      dayData.totalDone = true;
+    }
+    dayData._checked = true;
+  }
+}
+</script>
+</body>
+</html>
+
